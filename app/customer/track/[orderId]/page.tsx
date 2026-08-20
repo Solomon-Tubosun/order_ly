@@ -199,13 +199,13 @@ export default function TrackOrderPage() {
                           <p className="text-xs text-muted-foreground">Qty: {item.quantity}</p>
                         </div>
                       </div>
-                      <p className="font-semibold text-sm">${(Number(item.menuItem.price) * item.quantity).toFixed(2)}</p>
+                       <p className="font-semibold text-sm">₦{(Number(item.menuItem.price) * item.quantity).toFixed(2)}</p>
                     </div>
                   ))}
                   <Separator className="my-3" />
                   <div className="flex justify-between font-bold text-lg">
                     <span>Total</span>
-                    <span className="text-primary">${Number(order.total).toFixed(2)}</span>
+                     <span className="text-primary">₦{Number(order.total).toFixed(2)}</span>
                   </div>
                 </div>
               </CardContent>
@@ -271,22 +271,22 @@ export default function TrackOrderPage() {
               <CardContent className="space-y-2">
                 <div className="flex justify-between text-sm">
                   <span className="text-muted-foreground">Subtotal</span>
-                  <span>${Number(order.subtotal).toFixed(2)}</span>
+                   <span>₦{Number(order.subtotal).toFixed(2)}</span>
                 </div>
                 <div className="flex justify-between text-sm">
                   <span className="text-muted-foreground">Tax</span>
-                  <span>${Number(order.tax).toFixed(2)}</span>
+                   <span>₦{Number(order.tax).toFixed(2)}</span>
                 </div>
                 {Number(order.discount) > 0 && (
                   <div className="flex justify-between text-sm">
                     <span className="text-muted-foreground">Discount</span>
-                    <span className="text-green-600">-${Number(order.discount).toFixed(2)}</span>
+                     <span className="text-green-600">-₦{Number(order.discount).toFixed(2)}</span>
                   </div>
                 )}
                 <Separator />
                 <div className="flex justify-between font-bold text-lg">
                   <span>Total</span>
-                  <span className="text-primary">${Number(order.total).toFixed(2)}</span>
+                   <span className="text-primary">₦{Number(order.total).toFixed(2)}</span>
                 </div>
               </CardContent>
             </Card>

@@ -324,7 +324,7 @@ export default function MenuPage() {
                       <TableRow key={item.id} className="group hover:bg-muted/40 transition-colors">
                         <TableCell className="pl-6 font-medium">{item.name}</TableCell>
                         <TableCell className="text-muted-foreground">{item.category.name}</TableCell>
-                        <TableCell className="font-semibold text-primary">${parseFloat(item.price).toFixed(2)}</TableCell>
+                         <TableCell className="font-semibold text-primary">₦{parseFloat(item.price).toFixed(2)}</TableCell>
                         <TableCell>
                           <Badge variant={item.isAvailable ? "success" : "secondary"} className="rounded-md">
                             {item.isAvailable ? "Available" : "Unavailable"}

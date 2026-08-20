@@ -1,7 +1,6 @@
-"use client"
+﻿"use client"
 
 import { useCart } from "@/hooks/use-cart"
-import { useState, useEffect, useCallback } from "react"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardFooter, CardHeader, CardTitle } from "@/components/ui/card"
 import { Separator } from "@/components/ui/separator"
@@ -11,31 +10,15 @@ import Image from "next/image"
 import Link from "next/link"
 
 export default function CartPage() {
-  const { getCart, updateCartItem, removeFromCart } = useCart()
-  const [items, setItems] = useState<{ id: string; menuItem: { id: string; name: string; price: number; image?: string }; quantity: number; notes?: string }[]>([])
-  const [loading, setLoading] = useState(true)
-
-  const loadCart = useCallback(async () => {
-    setLoading(true)
-    const data = await getCart()
-    if (data) setItems(data.items)
-    setLoading(false)
-  }, [getCart])
-
-  useEffect(() => {
-    // eslint-disable-next-line react-hooks/set-state-in-effect
-    loadCart()
-  }, [loadCart])
+  const { items, syncReady, updateCartItem, removeFromCart } = useCart()
 
   const handleQuantityChange = async (cartItemId: string, newQuantity: number) => {
     if (newQuantity < 1) return
-    const updated = await updateCartItem(cartItemId, newQuantity)
-    if (updated) setItems((prev) => prev.map((item) => (item.id === cartItemId ? { ...item, quantity: newQuantity } : item)))
+    await updateCartItem(cartItemId, newQuantity)
   }
 
   const handleRemove = async (cartItemId: string) => {
-    const success = await removeFromCart(cartItemId)
-    if (success) setItems((prev) => prev.filter((item) => item.id !== cartItemId))
+    await removeFromCart(cartItemId)
   }
 
   const subtotal = items.reduce((sum, item) => sum + Number(item.menuItem.price) * item.quantity, 0)
@@ -50,11 +33,11 @@ export default function CartPage() {
         </div>
         <div>
           <h1 className="text-3xl font-bold">Your Cart</h1>
-          <p className="text-muted-foreground">{items.length} {items.length === 1 ? 'item' : 'items'} in your cart</p>
+          <p className="text-muted-foreground">{items.length} {items.length === 1 ? "item" : "items"} in your cart</p>
         </div>
       </div>
 
-      {loading ? (
+      {!syncReady ? (
         <div className="space-y-4">
           {Array.from({ length: 3 }).map((_, i) => (
             <Card key={i} className="rounded-xl border-0 shadow-sm">
@@ -98,7 +81,7 @@ export default function CartPage() {
                   </div>
                   <div className="flex-1 min-w-0">
                     <h3 className="font-medium text-base truncate">{item.menuItem.name}</h3>
-                    <p className="text-sm text-muted-foreground">${Number(item.menuItem.price).toFixed(2)} each</p>
+                    <p className="text-sm text-muted-foreground">₦{Number(item.menuItem.price).toFixed(2)} each</p>
                   </div>
                   <div className="flex items-center gap-1">
                     <Button
@@ -119,7 +102,7 @@ export default function CartPage() {
                     </Button>
                   </div>
                   <div className="text-right min-w-[80px]">
-                    <p className="font-semibold text-primary">${(Number(item.menuItem.price) * item.quantity).toFixed(2)}</p>
+                    <p className="font-semibold text-primary">₦{(Number(item.menuItem.price) * item.quantity).toFixed(2)}</p>
                   </div>
                   <Button
                     variant="ghost"
@@ -134,7 +117,7 @@ export default function CartPage() {
           </div>
 
           <div className="lg:col-span-1">
-            <Card className="rounded-xl border-0 shadow-md sticky top-4 animate-slide-up" style={{ animationDelay: '100ms' }}>
+            <Card className="rounded-xl border-0 shadow-md sticky top-4 animate-slide-up" style={{ animationDelay: "100ms" }}>
               <CardHeader className="pb-4">
                 <div className="flex items-center gap-2">
                   <Receipt className="h-5 w-5 text-primary" />
@@ -145,22 +128,22 @@ export default function CartPage() {
                 {items.map((item) => (
                   <div key={item.id} className="flex justify-between text-sm">
                     <span className="text-muted-foreground truncate pr-2">{item.menuItem.name} x{item.quantity}</span>
-                    <span className="font-medium shrink-0">${(Number(item.menuItem.price) * item.quantity).toFixed(2)}</span>
+                    <span className="font-medium shrink-0">₦{(Number(item.menuItem.price) * item.quantity).toFixed(2)}</span>
                   </div>
                 ))}
                 <Separator className="my-3" />
                 <div className="flex justify-between text-sm">
                   <span className="text-muted-foreground">Subtotal</span>
-                  <span>${subtotal.toFixed(2)}</span>
+                  <span>₦{subtotal.toFixed(2)}</span>
                 </div>
                 <div className="flex justify-between text-sm">
                   <span className="text-muted-foreground">Tax (5%)</span>
-                  <span>${tax.toFixed(2)}</span>
+                  <span>₦{tax.toFixed(2)}</span>
                 </div>
                 <Separator className="my-3" />
                 <div className="flex justify-between font-bold text-lg">
                   <span>Total</span>
-                  <span className="text-primary">${total.toFixed(2)}</span>
+                  <span className="text-primary">₦{total.toFixed(2)}</span>
                 </div>
               </CardContent>
               <CardFooter className="pt-2">

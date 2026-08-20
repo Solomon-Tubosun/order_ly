@@ -199,7 +199,7 @@ export default function OrdersPage() {
                     <TableCell>
                       <Badge variant={getPaymentVariant(order.paymentStatus)} className="rounded-md">{order.paymentStatus}</Badge>
                     </TableCell>
-                    <TableCell className="font-semibold">${parseFloat(order.total).toFixed(2)}</TableCell>
+                     <TableCell className="font-semibold">₦{parseFloat(order.total).toFixed(2)}</TableCell>
                     <TableCell className="text-muted-foreground">{new Date(order.createdAt).toLocaleDateString()}</TableCell>
                     <TableCell className="text-right pr-6">
                       <div className="flex justify-end gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
@@ -274,7 +274,7 @@ export default function OrdersPage() {
                       <span className="text-muted-foreground"> x{item.quantity}</span>
                       {item.notes && <span className="text-muted-foreground"> ({item.notes})</span>}
                     </div>
-                    <span className="font-semibold">${parseFloat(item.totalPrice).toFixed(2)}</span>
+                     <span className="font-semibold">₦{parseFloat(item.totalPrice).toFixed(2)}</span>
                   </div>
                 ))}
               </div>
@@ -285,21 +285,21 @@ export default function OrdersPage() {
             <div className="space-y-2 text-sm">
               <div className="flex justify-between py-1">
                 <span className="text-muted-foreground">Subtotal</span>
-                <span className="font-medium">${parseFloat(selectedOrder.subtotal).toFixed(2)}</span>
+                     <span className="font-medium">₦{parseFloat(selectedOrder.subtotal).toFixed(2)}</span>
               </div>
               <div className="flex justify-between py-1">
                 <span className="text-muted-foreground">Tax</span>
-                <span className="font-medium">${parseFloat(selectedOrder.tax).toFixed(2)}</span>
+                     <span className="font-medium">₦{parseFloat(selectedOrder.tax).toFixed(2)}</span>
               </div>
               {parseFloat(selectedOrder.discount) > 0 && (
                 <div className="flex justify-between py-1">
                   <span className="text-muted-foreground">Discount</span>
-                  <span className="font-medium text-green-600">-${parseFloat(selectedOrder.discount).toFixed(2)}</span>
+                   <span className="font-medium text-green-600">-₦{parseFloat(selectedOrder.discount).toFixed(2)}</span>
                 </div>
               )}
               <div className="flex justify-between py-2 border-t border-border">
                 <span className="font-semibold text-base">Total</span>
-                <span className="font-bold text-base text-primary">${parseFloat(selectedOrder.total).toFixed(2)}</span>
+                 <span className="font-bold text-base text-primary">₦{parseFloat(selectedOrder.total).toFixed(2)}</span>
               </div>
             </div>
 

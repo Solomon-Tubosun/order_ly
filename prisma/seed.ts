@@ -20,6 +20,16 @@ async function main() {
     },
   })
 
+  const guestUser = await prisma.user.upsert({
+    where: { email: "guest@orderly.local" },
+    update: {},
+    create: {
+      email: "guest@orderly.local",
+      name: "Guest User",
+      role: "CUSTOMER",
+    },
+  })
+
   const appetizers = await prisma.category.upsert({
     where: { restaurantId_name: { restaurantId: restaurant.id, name: "Appetizers" } },
     update: {},
@@ -97,6 +107,7 @@ async function main() {
   })
 
   console.log("Database seeded successfully!")
+  console.log("Guest user ID:", guestUser.id)
 }
 
 main()

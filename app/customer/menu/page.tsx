@@ -11,17 +11,42 @@ import { Badge } from "@/components/ui/badge"
 import { ShoppingCart, UtensilsCrossed } from "lucide-react"
 import Image from "next/image"
 
+const DEMO_CATEGORIES = [
+  { id: "demo-1", name: "Appetizers", description: "Start your meal right", sortOrder: 1, isVisible: true },
+  { id: "demo-2", name: "Main Course", description: "Hearty and flavorful main dishes", sortOrder: 2, isVisible: true },
+  { id: "demo-3", name: "Desserts", description: "Sweet endings", sortOrder: 3, isVisible: true },
+  { id: "demo-4", name: "Beverages", description: "Refreshing drinks", sortOrder: 4, isVisible: true },
+]
+
+const DEMO_ITEMS = [
+  { id: "demo-1", name: "Crispy Spring Rolls", description: "Vegetable spring rolls with sweet chili sauce", price: 2500, image: "", isAvailable: true, isPopular: true, sortOrder: 1, categoryId: "demo-1" },
+  { id: "demo-2", name: "Chicken Wings", description: "Spicy buffalo wings with ranch dip", price: 3500, image: "", isAvailable: true, isPopular: true, sortOrder: 2, categoryId: "demo-1" },
+  { id: "demo-3", name: "Bruschetta", description: "Toasted bread with tomatoes, garlic, and basil", price: 2200, image: "", isAvailable: true, isPopular: false, sortOrder: 3, categoryId: "demo-1" },
+  { id: "demo-4", name: "Grilled Chicken", description: "Herb-marinated grilled chicken with rice", price: 5500, image: "", isAvailable: true, isPopular: true, sortOrder: 1, categoryId: "demo-2" },
+  { id: "demo-5", name: "Beef Burger", description: "Juicy beef patty with cheddar and fries", price: 4500, image: "", isAvailable: true, isPopular: true, sortOrder: 2, categoryId: "demo-2" },
+  { id: "demo-6", name: "Pasta Alfredo", description: "Creamy Alfredo pasta with garlic bread", price: 4200, image: "", isAvailable: true, isPopular: false, sortOrder: 3, categoryId: "demo-2" },
+  { id: "demo-7", name: "Jollof Rice", description: "Nigerian jollof rice with chicken", price: 3800, image: "", isAvailable: true, isPopular: false, sortOrder: 4, categoryId: "demo-2" },
+  { id: "demo-8", name: "Chocolate Lava Cake", description: "Warm chocolate cake with molten center", price: 3000, image: "", isAvailable: true, isPopular: true, sortOrder: 1, categoryId: "demo-3" },
+  { id: "demo-9", name: "Ice Cream Sundae", description: "Vanilla ice cream with chocolate sauce", price: 2000, image: "", isAvailable: true, isPopular: false, sortOrder: 2, categoryId: "demo-3" },
+  { id: "demo-10", name: "Fresh Juice", description: "Freshly squeezed orange or pineapple juice", price: 1500, image: "", isAvailable: true, isPopular: false, sortOrder: 1, categoryId: "demo-4" },
+  { id: "demo-11", name: "Iced Tea", description: "Homemade iced tea with lemon", price: 1200, image: "", isAvailable: true, isPopular: false, sortOrder: 2, categoryId: "demo-4" },
+  { id: "demo-12", name: "Smoothie", description: "Mixed berry or mango smoothie", price: 2500, image: "", isAvailable: true, isPopular: false, sortOrder: 3, categoryId: "demo-4" },
+]
+
 export default function MenuPage() {
   const { categories, items, loading, error } = useMenu()
   const { addToCart } = useCart()
   const [activeCategory, setActiveCategory] = useState<string>("")
   const [addingId, setAddingId] = useState<string | null>(null)
 
-  const availableCategories = categories.filter((c) => c.isVisible)
-  const defaultCategory = availableCategories[0]?.id || ""
+  const isDemo = error && !loading && categories.length === 0 && items.length === 0
+  const displayCategories = isDemo ? DEMO_CATEGORIES : categories.filter((c) => c.isVisible)
+  const displayItems = isDemo ? DEMO_ITEMS : items
+
+  const defaultCategory = displayCategories[0]?.id || ""
   const selectedCategory = activeCategory || defaultCategory
 
-  const categoryItems = items.filter((i) => i.categoryId === selectedCategory && i.isAvailable)
+  const categoryItems = displayItems.filter((i) => i.categoryId === selectedCategory && i.isAvailable)
 
   const handleAddToCart = async (menuItemId: string) => {
     setAddingId(menuItemId)
@@ -29,7 +54,7 @@ export default function MenuPage() {
     setAddingId(null)
   }
 
-  if (error) {
+  if (error && !isDemo) {
     return (
       <div className="container mx-auto px-4 py-8">
         <p className="text-destructive">Failed to load menu: {error}</p>
@@ -48,6 +73,11 @@ export default function MenuPage() {
           <p className="text-muted-foreground text-lg max-w-xl mx-auto">
             Discover our carefully crafted dishes made with the freshest ingredients
           </p>
+          {isDemo && (
+            <p className="text-sm text-muted-foreground mt-2 italic">
+              Showing sample menu — connect a database to see live items
+            </p>
+          )}
         </div>
       </div>
 
@@ -68,7 +98,7 @@ export default function MenuPage() {
               ))}
             </div>
           </div>
-        ) : availableCategories.length === 0 ? (
+        ) : displayCategories.length === 0 ? (
           <div className="text-center py-16 animate-fade-in">
             <UtensilsCrossed className="h-12 w-12 mx-auto text-muted-foreground mb-4" />
             <p className="text-muted-foreground text-lg">No menu categories available.</p>
@@ -76,7 +106,7 @@ export default function MenuPage() {
         ) : (
           <Tabs value={selectedCategory} onValueChange={setActiveCategory}>
             <TabsList className="mb-8 w-full sm:w-auto mx-auto flex flex-wrap justify-center gap-2 bg-transparent p-1 h-auto">
-              {availableCategories.map((category) => (
+              {displayCategories.map((category) => (
                 <TabsTrigger
                   key={category.id}
                   value={category.id}
@@ -87,7 +117,7 @@ export default function MenuPage() {
               ))}
             </TabsList>
 
-            {availableCategories.map((category) => (
+            {displayCategories.map((category) => (
               <TabsContent key={category.id} value={category.id} className="animate-slide-up">
                 {categoryItems.length === 0 ? (
                   <div className="text-center py-16">
@@ -124,7 +154,7 @@ export default function MenuPage() {
                           <p className="text-sm text-muted-foreground line-clamp-2 mb-3">
                             {item.description || "No description"}
                           </p>
-                          <p className="text-2xl font-bold text-primary">${Number(item.price).toFixed(2)}</p>
+                           <p className="text-2xl font-bold text-primary">₦{Number(item.price).toFixed(2)}</p>
                         </CardContent>
                         <CardFooter>
                           <Button

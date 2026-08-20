@@ -72,7 +72,7 @@ export default async function DashboardPage() {
     },
     {
       title: "Total Revenue",
-      value: `$${totalRevenue.toFixed(2)}`,
+      value: `₦${totalRevenue.toFixed(2)}`,
       description: "All time revenue",
       key: "TotalRevenue",
     },

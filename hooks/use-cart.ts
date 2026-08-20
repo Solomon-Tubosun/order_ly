@@ -1,57 +1,114 @@
-"use client"
+﻿"use client"
 
-import { useCallback } from "react"
+import { useCallback, useEffect, useState } from "react"
 import { useToast } from "@/components/ui/toast"
 import type { CartItem } from "@/lib/types"
 
+const CART_KEY = "orderly_cart"
+
+function loadLocalCart(): CartItem[] {
+  if (typeof window === "undefined") return []
+  try {
+    const raw = localStorage.getItem(CART_KEY)
+    if (!raw) return []
+    return JSON.parse(raw)
+  } catch {
+    return []
+  }
+}
+
+function saveLocalCart(items: CartItem[]) {
+  if (typeof window === "undefined") return
+  localStorage.setItem(CART_KEY, JSON.stringify(items))
+}
+
 export function useCart() {
   const { addToast } = useToast()
+  const [items, setItems] = useState<CartItem[]>([])
+  const [syncReady, setSyncReady] = useState(false)
+
+  useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    setItems(loadLocalCart())
+    setSyncReady(true)
+  }, [])
 
   const addToCart = useCallback(async (menuItemId: string, quantity = 1, notes?: string) => {
-    const res = await fetch("/api/cart", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ menuItemId, quantity, notes }),
+    setItems((prev) => {
+      const existing = prev.find((i) => i.menuItem.id === menuItemId)
+      let next: CartItem[]
+      if (existing) {
+        next = prev.map((i) => (i.menuItem.id === menuItemId ? { ...i, quantity: i.quantity + quantity, notes: notes || i.notes } : i))
+      } else {
+        next = [...prev, { id: crypto.randomUUID(), menuItem: { id: menuItemId, name: "", price: 0, categoryId: "", category: { id: "", name: "", description: null, sortOrder: 0, isVisible: true } }, quantity, notes: notes || "" }]
+      }
+      saveLocalCart(next)
+      return next
     })
-    if (!res.ok) {
-      const err = await res.json().catch(() => ({ error: "Failed to add to cart" }))
-      addToast({ title: "Error", description: err.error || "Failed to add to cart", variant: "destructive" })
-      return null
+
+    try {
+      const res = await fetch("/api/cart", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ menuItemId, quantity, notes }),
+      })
+      if (!res.ok) throw new Error("API sync failed")
+      const data = await res.json()
+      setItems((prev) => {
+        const next = prev.map((i) => (i.menuItem.id === menuItemId ? { ...data } : i))
+        saveLocalCart(next)
+        return next
+      })
+    } catch {
+      // Local storage already updated, API sync failed silently
     }
+
     addToast({ title: "Added to cart", description: "Item added successfully" })
-    return res.json()
+    return true
   }, [addToast])
 
   const updateCartItem = useCallback(async (cartItemId: string, quantity: number, notes?: string) => {
-    const res = await fetch(`/api/cart/${cartItemId}`, {
-      method: "PATCH",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ quantity, notes }),
+    setItems((prev) => {
+      const next = prev.map((i) => (i.id === cartItemId ? { ...i, quantity, notes: notes || i.notes } : i))
+      saveLocalCart(next)
+      return next
     })
-    if (!res.ok) {
-      const err = await res.json().catch(() => ({ error: "Failed to update cart" }))
-      addToast({ title: "Error", description: err.error || "Failed to update cart", variant: "destructive" })
-      return null
+
+    try {
+      const res = await fetch(`/api/cart/${cartItemId}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ quantity, notes }),
+      })
+      if (!res.ok) throw new Error("API sync failed")
+    } catch {
+      // Local storage already updated
     }
-    return res.json()
-  }, [addToast])
+  }, [])
 
   const removeFromCart = useCallback(async (cartItemId: string) => {
-    const res = await fetch(`/api/cart/${cartItemId}`, { method: "DELETE" })
-    if (!res.ok) {
-      const err = await res.json().catch(() => ({ error: "Failed to remove item" }))
-      addToast({ title: "Error", description: err.error || "Failed to remove item", variant: "destructive" })
-      return false
+    setItems((prev) => {
+      const next = prev.filter((i) => i.id !== cartItemId)
+      saveLocalCart(next)
+      return next
+    })
+
+    try {
+      await fetch(`/api/cart/${cartItemId}`, { method: "DELETE" })
+    } catch {
+      // Local storage already updated
     }
+
     addToast({ title: "Removed", description: "Item removed from cart" })
     return true
   }, [addToast])
 
   const getCart = useCallback(async () => {
-    const res = await fetch("/api/cart")
-    if (!res.ok) return null
-    return res.json() as Promise<{ items: CartItem[] } | null>
+    const local = loadLocalCart()
+    setItems(local)
+    return { items: local }
   }, [])
 
-  return { addToCart, updateCartItem, removeFromCart, getCart }
+  return { items, syncReady, addToCart, updateCartItem, removeFromCart, getCart }
 }
+

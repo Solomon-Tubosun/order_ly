@@ -107,7 +107,7 @@ export default function OrdersPage() {
                           {new Date(order.createdAt).toLocaleDateString()}
                         </span>
                         <span>{order.type === "DINE_IN" ? "Dine-In" : "Delivery"}</span>
-                        <span className="font-semibold text-foreground">${Number(order.total).toFixed(2)}</span>
+                         <span className="font-semibold text-foreground">₦{Number(order.total).toFixed(2)}</span>
                       </div>
                     </div>
                   </div>
