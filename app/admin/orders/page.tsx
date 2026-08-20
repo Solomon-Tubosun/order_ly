@@ -3,12 +3,12 @@
 import { useState, useEffect, useCallback } from "react"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
-import { Label } from "@/components/ui/label"
 import { Badge } from "@/components/ui/badge"
 import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell } from "@/components/ui/table"
 import { Dialog, DialogTitle, DialogDescription, DialogContent, DialogFooter, DialogClose } from "@/components/ui/dialog"
 import { Separator } from "@/components/ui/separator"
-import { Eye } from "lucide-react"
+import { Select, SelectItem, SelectLabel } from "@/components/ui/select"
+import { Eye, Filter } from "lucide-react"
 import type { OrderStatus } from "@/lib/types"
 
 interface OrderItem {
@@ -74,6 +74,15 @@ function getStatusVariant(status: OrderStatus): "default" | "success" | "warning
   }
 }
 
+function getPaymentVariant(status: string): "default" | "success" | "warning" | "destructive" | "secondary" {
+  switch (status) {
+    case "PAID": return "success"
+    case "PENDING": return "warning"
+    case "FAILED": return "destructive"
+    default: return "secondary"
+  }
+}
+
 export default function OrdersPage() {
   const [orders, setOrders] = useState<Order[]>([])
   const [loading, setLoading] = useState(true)
@@ -127,63 +136,74 @@ export default function OrdersPage() {
 
   return (
     <div>
-      <div className="mb-6">
-        <h1 className="text-3xl font-bold">Orders</h1>
-        <p className="text-muted-foreground">View and manage all orders.</p>
+      <div className="mb-8">
+        <h1 className="text-4xl font-bold tracking-tight">Orders</h1>
+        <p className="text-muted-foreground mt-2 text-lg">View and manage all orders.</p>
       </div>
 
-      <Card>
-        <CardHeader className="flex flex-row items-center justify-between">
-          <CardTitle>Order List</CardTitle>
+      <Card className="border-0 shadow-md">
+        <CardHeader className="flex flex-row items-center justify-between border-b border-border/60">
+          <div>
+            <CardTitle className="text-xl">Order List</CardTitle>
+            <p className="text-sm text-muted-foreground mt-1">
+              {filteredOrders.length} order{filteredOrders.length !== 1 ? "s" : ""} {statusFilter !== "ALL" ? `• ${statusFilter}` : ""}
+            </p>
+          </div>
           <div className="flex items-center gap-2">
-            <Label htmlFor="status-filter" className="sr-only">Filter by status</Label>
-            <select
-              id="status-filter"
-              value={statusFilter}
-              onChange={(e) => setStatusFilter(e.target.value)}
-              className="flex h-9 rounded-md border border-input bg-transparent px-3 py-1 text-sm shadow-sm"
-            >
-              <option value="ALL">All Statuses</option>
+            <Filter className="h-4 w-4 text-muted-foreground" />
+            <Select value={statusFilter} onValueChange={setStatusFilter}>
+              <SelectLabel>Filter by status</SelectLabel>
+              <SelectItem value="ALL">All Statuses</SelectItem>
               {STATUS_OPTIONS.map((opt) => (
-                <option key={opt.value} value={opt.value}>{opt.label}</option>
+                <SelectItem key={opt.value} value={opt.value}>{opt.label}</SelectItem>
               ))}
-            </select>
+            </Select>
           </div>
         </CardHeader>
-        <CardContent>
+        <CardContent className="p-0">
           {loading ? (
-            <p className="text-muted-foreground">Loading...</p>
+            <div className="py-12 text-center text-muted-foreground">
+              <p className="text-lg">Loading orders...</p>
+            </div>
           ) : filteredOrders.length === 0 ? (
-            <p className="text-muted-foreground">No orders found.</p>
+            <div className="py-12 text-center text-muted-foreground">
+              <Eye className="h-12 w-12 mx-auto mb-3 opacity-40" />
+              <p className="text-lg">No orders found.</p>
+              <p className="text-sm mt-1">Orders will appear here once customers place them.</p>
+            </div>
           ) : (
             <Table>
               <TableHeader>
-                <TableRow>
-                  <TableHead>Order #</TableHead>
-                  <TableHead>Customer</TableHead>
-                  <TableHead>Type</TableHead>
-                  <TableHead>Status</TableHead>
-                  <TableHead>Total</TableHead>
-                  <TableHead>Date</TableHead>
-                  <TableHead className="text-right">Actions</TableHead>
+                <TableRow className="hover:bg-transparent">
+                  <TableHead className="pl-6 font-semibold text-muted-foreground">Order #</TableHead>
+                  <TableHead className="font-semibold text-muted-foreground">Customer</TableHead>
+                  <TableHead className="font-semibold text-muted-foreground">Type</TableHead>
+                  <TableHead className="font-semibold text-muted-foreground">Status</TableHead>
+                  <TableHead className="font-semibold text-muted-foreground">Payment</TableHead>
+                  <TableHead className="font-semibold text-muted-foreground">Total</TableHead>
+                  <TableHead className="font-semibold text-muted-foreground">Date</TableHead>
+                  <TableHead className="text-right pr-6 font-semibold text-muted-foreground">Actions</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
                 {filteredOrders.map((order) => (
-                  <TableRow key={order.id}>
-                    <TableCell className="font-medium">{order.orderNumber}</TableCell>
-                    <TableCell>{order.customerName || order.deliveryAddress?.street || "Guest"}</TableCell>
+                  <TableRow key={order.id} className="group hover:bg-muted/40 transition-colors">
+                    <TableCell className="pl-6 font-medium">{order.orderNumber}</TableCell>
+                    <TableCell className="text-muted-foreground">{order.customerName || order.deliveryAddress?.street || "Guest"}</TableCell>
                     <TableCell>
-                      <Badge variant="outline">{order.type}</Badge>
+                      <Badge variant="outline" className="rounded-md">{order.type}</Badge>
                     </TableCell>
                     <TableCell>
-                      <Badge variant={getStatusVariant(order.status)}>{order.status}</Badge>
+                      <Badge variant={getStatusVariant(order.status)} className="rounded-md">{order.status}</Badge>
                     </TableCell>
-                    <TableCell>${parseFloat(order.total).toFixed(2)}</TableCell>
-                    <TableCell>{new Date(order.createdAt).toLocaleDateString()}</TableCell>
-                    <TableCell className="text-right">
-                      <div className="flex justify-end gap-2">
-                        <Button variant="ghost" className="h-8 w-8 p-0" onClick={() => openDetail(order)}>
+                    <TableCell>
+                      <Badge variant={getPaymentVariant(order.paymentStatus)} className="rounded-md">{order.paymentStatus}</Badge>
+                    </TableCell>
+                    <TableCell className="font-semibold">${parseFloat(order.total).toFixed(2)}</TableCell>
+                    <TableCell className="text-muted-foreground">{new Date(order.createdAt).toLocaleDateString()}</TableCell>
+                    <TableCell className="text-right pr-6">
+                      <div className="flex justify-end gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
+                        <Button variant="ghost" className="h-8 w-8 p-0 rounded-lg hover:bg-primary/10 hover:text-primary" onClick={() => openDetail(order)}>
                           <Eye className="h-4 w-4" />
                         </Button>
                       </div>
@@ -202,33 +222,41 @@ export default function OrdersPage() {
           Order #{selectedOrder?.orderNumber} - {selectedOrder && new Date(selectedOrder.createdAt).toLocaleString()}
         </DialogDescription>
         {selectedOrder && (
-          <DialogContent className="space-y-4 max-h-[80vh] overflow-y-auto">
+          <DialogContent className="space-y-5 max-h-[80vh] overflow-y-auto">
             <div className="grid grid-cols-2 gap-4">
-              <div>
-                <p className="text-sm text-muted-foreground">Customer</p>
+              <div className="p-3 rounded-lg bg-muted/40">
+                <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground mb-1">Customer</p>
                 <p className="font-medium">{selectedOrder.customerName || "Guest"}</p>
               </div>
-              <div>
-                <p className="text-sm text-muted-foreground">Phone</p>
+              <div className="p-3 rounded-lg bg-muted/40">
+                <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground mb-1">Phone</p>
                 <p className="font-medium">{selectedOrder.customerPhone || "-"}</p>
               </div>
-              <div>
-                <p className="text-sm text-muted-foreground">Type</p>
-                <p className="font-medium">{selectedOrder.type}</p>
+              <div className="p-3 rounded-lg bg-muted/40">
+                <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground mb-1">Type</p>
+                <Badge variant="outline" className="rounded-md">{selectedOrder.type}</Badge>
               </div>
-              <div>
-                <p className="text-sm text-muted-foreground">Payment</p>
+              <div className="p-3 rounded-lg bg-muted/40">
+                <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground mb-1">Payment</p>
                 <p className="font-medium">{selectedOrder.paymentMethod}</p>
               </div>
+              <div className="p-3 rounded-lg bg-muted/40">
+                <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground mb-1">Status</p>
+                <Badge variant={getStatusVariant(selectedOrder.status)} className="rounded-md">{selectedOrder.status}</Badge>
+              </div>
+              <div className="p-3 rounded-lg bg-muted/40">
+                <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground mb-1">Payment</p>
+                <Badge variant={getPaymentVariant(selectedOrder.paymentStatus)} className="rounded-md">{selectedOrder.paymentStatus}</Badge>
+              </div>
               {selectedOrder.table && (
-                <div>
-                  <p className="text-sm text-muted-foreground">Table</p>
+                <div className="p-3 rounded-lg bg-muted/40">
+                  <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground mb-1">Table</p>
                   <p className="font-medium">Table {selectedOrder.table.number}{selectedOrder.table.label ? ` (${selectedOrder.table.label})` : ""}</p>
                 </div>
               )}
               {selectedOrder.deliveryAddress && (
-                <div>
-                  <p className="text-sm text-muted-foreground">Delivery Address</p>
+                <div className="p-3 rounded-lg bg-muted/40">
+                  <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground mb-1">Delivery Address</p>
                   <p className="font-medium">{selectedOrder.deliveryAddress.street}, {selectedOrder.deliveryAddress.city}</p>
                 </div>
               )}
@@ -237,16 +265,16 @@ export default function OrdersPage() {
             <Separator />
 
             <div>
-              <h4 className="font-medium mb-2">Order Items</h4>
+              <h4 className="font-semibold mb-3 text-base">Order Items</h4>
               <div className="space-y-2">
                 {selectedOrder.orderItems.map((item) => (
-                  <div key={item.id} className="flex justify-between items-center text-sm">
+                  <div key={item.id} className="flex justify-between items-center p-3 rounded-lg bg-muted/40 text-sm">
                     <div>
-                      <span className="font-medium">{item.menuItem.name}</span>
+                      <span className="font-semibold">{item.menuItem.name}</span>
                       <span className="text-muted-foreground"> x{item.quantity}</span>
                       {item.notes && <span className="text-muted-foreground"> ({item.notes})</span>}
                     </div>
-                    <span>${parseFloat(item.totalPrice).toFixed(2)}</span>
+                    <span className="font-semibold">${parseFloat(item.totalPrice).toFixed(2)}</span>
                   </div>
                 ))}
               </div>
@@ -254,35 +282,38 @@ export default function OrdersPage() {
 
             <Separator />
 
-            <div className="space-y-1 text-sm">
-              <div className="flex justify-between">
-                <span>Subtotal</span>
-                <span>${parseFloat(selectedOrder.subtotal).toFixed(2)}</span>
+            <div className="space-y-2 text-sm">
+              <div className="flex justify-between py-1">
+                <span className="text-muted-foreground">Subtotal</span>
+                <span className="font-medium">${parseFloat(selectedOrder.subtotal).toFixed(2)}</span>
               </div>
-              <div className="flex justify-between">
-                <span>Tax</span>
-                <span>${parseFloat(selectedOrder.tax).toFixed(2)}</span>
+              <div className="flex justify-between py-1">
+                <span className="text-muted-foreground">Tax</span>
+                <span className="font-medium">${parseFloat(selectedOrder.tax).toFixed(2)}</span>
               </div>
-              <div className="flex justify-between">
-                <span>Discount</span>
-                <span>${parseFloat(selectedOrder.discount).toFixed(2)}</span>
-              </div>
-              <div className="flex justify-between font-bold text-base">
-                <span>Total</span>
-                <span>${parseFloat(selectedOrder.total).toFixed(2)}</span>
+              {parseFloat(selectedOrder.discount) > 0 && (
+                <div className="flex justify-between py-1">
+                  <span className="text-muted-foreground">Discount</span>
+                  <span className="font-medium text-green-600">-${parseFloat(selectedOrder.discount).toFixed(2)}</span>
+                </div>
+              )}
+              <div className="flex justify-between py-2 border-t border-border">
+                <span className="font-semibold text-base">Total</span>
+                <span className="font-bold text-base text-primary">${parseFloat(selectedOrder.total).toFixed(2)}</span>
               </div>
             </div>
 
             <Separator />
 
             <div>
-              <h4 className="font-medium mb-2">Update Status</h4>
+              <h4 className="font-semibold mb-3 text-base">Update Status</h4>
               <div className="flex flex-wrap gap-2">
                 {STATUS_FLOW[selectedOrder.status]?.map((nextStatus) => (
                   <Button
                     key={nextStatus}
                     disabled={updatingStatus === selectedOrder.id}
                     onClick={() => updateStatus(selectedOrder.id, nextStatus)}
+                    className="rounded-lg shadow-sm"
                   >
                     {updatingStatus === selectedOrder.id ? "Updating..." : `Mark as ${nextStatus}`}
                   </Button>

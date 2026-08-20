@@ -12,7 +12,7 @@ import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Separator } from "@/components/ui/separator"
 import { Skeleton } from "@/components/ui/skeleton"
-import { AlertCircle } from "lucide-react"
+import { AlertCircle, CreditCard, MapPin, Users, Receipt } from "lucide-react"
 import Link from "next/link"
 
 export default function CheckoutPage() {
@@ -92,10 +92,10 @@ export default function CheckoutPage() {
   if (loading) {
     return (
       <div className="container mx-auto px-4 py-8">
-        <Skeleton className="h-8 w-48 mb-6" />
-        <div className="space-y-4">
-          <Skeleton className="h-48 w-full" />
-          <Skeleton className="h-48 w-full" />
+        <Skeleton className="h-10 w-48 mb-8" />
+        <div className="space-y-6">
+          <Skeleton className="h-64 w-full rounded-xl" />
+          <Skeleton className="h-64 w-full rounded-xl" />
         </div>
       </div>
     )
@@ -104,10 +104,12 @@ export default function CheckoutPage() {
   if (items.length === 0) {
     return (
       <div className="container mx-auto px-4 py-16 text-center">
-        <AlertCircle className="h-12 w-12 mx-auto text-muted-foreground mb-4" />
-        <p className="text-muted-foreground mb-4">Your cart is empty.</p>
+        <div className="inline-flex items-center justify-center w-16 h-16 rounded-full bg-muted mb-4">
+          <AlertCircle className="h-8 w-8 text-muted-foreground" />
+        </div>
+        <p className="text-muted-foreground text-lg mb-4">Your cart is empty</p>
         <Link href="/customer/menu">
-          <Button>Browse Menu</Button>
+          <Button className="rounded-lg font-semibold">Browse Menu</Button>
         </Link>
       </div>
     )
@@ -115,111 +117,147 @@ export default function CheckoutPage() {
 
   return (
     <div className="container mx-auto px-4 py-8">
-      <h1 className="text-3xl font-bold mb-6">Checkout</h1>
+      <div className="mb-8 animate-fade-in">
+        <h1 className="text-3xl md:text-4xl font-bold mb-2">Checkout</h1>
+        <p className="text-muted-foreground">Complete your order details below</p>
+      </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         <div className="lg:col-span-2 space-y-6">
-          <Card>
-            <CardHeader>
-              <CardTitle>Order Type</CardTitle>
+          <Card className="rounded-xl border-0 shadow-sm animate-slide-up">
+            <CardHeader className="pb-4">
+              <CardTitle className="flex items-center gap-2">
+                <CreditCard className="h-5 w-5 text-primary" />
+                Order Type
+              </CardTitle>
             </CardHeader>
             <CardContent>
               <Tabs value={orderType} onValueChange={(v) => setOrderType(v as "DINE_IN" | "DELIVERY")}>
-                <TabsList>
-                  <TabsTrigger value="DINE_IN">Dine-In</TabsTrigger>
-                  <TabsTrigger value="DELIVERY">Delivery</TabsTrigger>
+                <TabsList className="grid w-full grid-cols-2 rounded-xl bg-muted/50 p-1">
+                  <TabsTrigger
+                    value="DINE_IN"
+                    className="rounded-lg data-[state=active]:bg-primary data-[state=active]:text-primary-foreground data-[state=active]:shadow-md transition-all duration-200"
+                  >
+                    Dine-In
+                  </TabsTrigger>
+                  <TabsTrigger
+                    value="DELIVERY"
+                    className="rounded-lg data-[state=active]:bg-primary data-[state=active]:text-primary-foreground data-[state=active]:shadow-md transition-all duration-200"
+                  >
+                    Delivery
+                  </TabsTrigger>
                 </TabsList>
-                <TabsContent value="DINE_IN">
-                  <div className="space-y-4">
-                    <div className="space-y-2">
-                      <Label>Select Table</Label>
-                      <Select value={selectedTable} onValueChange={setSelectedTable}>
-                        <SelectItem value="">Choose a table</SelectItem>
-                        {tables.filter((t) => t.isActive).map((table) => (
-                          <SelectItem key={table.id} value={table.id}>
-                            Table {table.number} {table.label ? `(${table.label})` : ""} - Capacity: {table.capacity}
-                          </SelectItem>
-                        ))}
-                      </Select>
-                    </div>
-                    <div className="space-y-2">
-                      <Label>Number of Guests</Label>
-                      <Input type="number" min="1" value={guests} onChange={(e) => setGuests(e.target.value)} />
-                    </div>
+                <TabsContent value="DINE_IN" className="mt-4 space-y-4">
+                  <div className="space-y-2">
+                    <Label className="flex items-center gap-2 text-sm font-medium">
+                      <MapPin className="h-4 w-4 text-primary" />
+                      Select Table
+                    </Label>
+                    <Select value={selectedTable} onValueChange={setSelectedTable}>
+                      <SelectItem value="">Choose a table</SelectItem>
+                      {tables.filter((t) => t.isActive).map((table) => (
+                        <SelectItem key={table.id} value={table.id}>
+                          Table {table.number} {table.label ? `(${table.label})` : ""} - Capacity: {table.capacity}
+                        </SelectItem>
+                      ))}
+                    </Select>
+                  </div>
+                  <div className="space-y-2">
+                    <Label className="flex items-center gap-2 text-sm font-medium">
+                      <Users className="h-4 w-4 text-primary" />
+                      Number of Guests
+                    </Label>
+                    <Input
+                      type="number"
+                      min="1"
+                      value={guests}
+                      onChange={(e) => setGuests(e.target.value)}
+                      className="rounded-lg"
+                    />
                   </div>
                 </TabsContent>
-                <TabsContent value="DELIVERY">
-                  <div className="space-y-4">
-                    <div className="space-y-2">
-                      <Label>Select Address</Label>
-                       <Select value={selectedAddress} onValueChange={(v) => { setSelectedAddress(v); if (v) fetchDeliveryFee() }}>
-                        <SelectItem value="">Choose an address</SelectItem>
-                        {addresses.map((addr) => (
-                          <SelectItem key={addr.id} value={addr.id}>
-                            {addr.label}: {addr.street}, {addr.city} - {addr.postalCode}
-                          </SelectItem>
-                        ))}
-                      </Select>
-                    </div>
-                    {deliveryFeeLoading && <Skeleton className="h-4 w-24" />}
-                    {!deliveryFeeLoading && deliveryFee > 0 && (
-                      <p className="text-sm text-muted-foreground">Delivery fee: ${deliveryFee.toFixed(2)}</p>
-                    )}
+                <TabsContent value="DELIVERY" className="mt-4 space-y-4">
+                  <div className="space-y-2">
+                    <Label className="flex items-center gap-2 text-sm font-medium">
+                      <MapPin className="h-4 w-4 text-primary" />
+                      Select Address
+                    </Label>
+                    <Select value={selectedAddress} onValueChange={(v) => { setSelectedAddress(v); if (v) fetchDeliveryFee() }}>
+                      <SelectItem value="">Choose an address</SelectItem>
+                      {addresses.map((addr) => (
+                        <SelectItem key={addr.id} value={addr.id}>
+                          {addr.label}: {addr.street}, {addr.city} - {addr.postalCode}
+                        </SelectItem>
+                      ))}
+                    </Select>
                   </div>
+                  {deliveryFeeLoading && <Skeleton className="h-5 w-32 rounded-lg" />}
+                  {!deliveryFeeLoading && deliveryFee > 0 && (
+                    <p className="text-sm text-muted-foreground flex items-center gap-2">
+                      <CreditCard className="h-4 w-4" />
+                      Delivery fee: <span className="font-semibold text-foreground">${deliveryFee.toFixed(2)}</span>
+                    </p>
+                  )}
                 </TabsContent>
               </Tabs>
             </CardContent>
           </Card>
 
-          <Card>
-            <CardHeader>
-              <CardTitle>Order Summary</CardTitle>
+          <Card className="rounded-xl border-0 shadow-sm animate-slide-up" style={{ animationDelay: '100ms' }}>
+            <CardHeader className="pb-4">
+              <CardTitle className="flex items-center gap-2">
+                <Receipt className="h-5 w-5 text-primary" />
+                Order Summary
+              </CardTitle>
             </CardHeader>
             <CardContent>
               <div className="space-y-3">
                 {items.map((item) => (
                   <div key={item.id} className="flex justify-between text-sm">
-                    <span>{item.menuItem.name} x {item.quantity}</span>
-                    <span>${(Number(item.menuItem.price) * item.quantity).toFixed(2)}</span>
+                    <span className="text-muted-foreground">{item.menuItem.name} x {item.quantity}</span>
+                    <span className="font-medium">${(Number(item.menuItem.price) * item.quantity).toFixed(2)}</span>
                   </div>
                 ))}
                 <Separator />
                 <div className="flex justify-between text-sm">
-                  <span>Subtotal</span>
+                  <span className="text-muted-foreground">Subtotal</span>
                   <span>${subtotal.toFixed(2)}</span>
                 </div>
                 <div className="flex justify-between text-sm">
-                  <span>Tax (5%)</span>
+                  <span className="text-muted-foreground">Tax (5%)</span>
                   <span>${tax.toFixed(2)}</span>
                 </div>
                 {orderType === "DELIVERY" && (
                   <div className="flex justify-between text-sm">
-                    <span>Delivery Fee</span>
+                    <span className="text-muted-foreground">Delivery Fee</span>
                     <span>${deliveryFee.toFixed(2)}</span>
                   </div>
                 )}
                 <Separator />
-                <div className="flex justify-between font-semibold text-lg">
+                <div className="flex justify-between font-bold text-xl">
                   <span>Total</span>
-                  <span>${total.toFixed(2)}</span>
+                  <span className="text-primary">${total.toFixed(2)}</span>
                 </div>
               </div>
             </CardContent>
           </Card>
         </div>
 
-        <div>
-          <Card>
-            <CardHeader>
-              <CardTitle>Place Order</CardTitle>
+        <div className="lg:col-span-1">
+          <Card className="rounded-xl border-0 shadow-md sticky top-4 animate-slide-up" style={{ animationDelay: '200ms' }}>
+            <CardHeader className="pb-4">
+              <CardTitle className="flex items-center gap-2">
+                <CreditCard className="h-5 w-5 text-primary" />
+                Place Order
+              </CardTitle>
             </CardHeader>
             <CardContent className="space-y-4">
-              <div className="flex justify-between font-semibold text-lg">
+              <div className="flex justify-between items-center font-bold text-xl">
                 <span>Total</span>
-                <span>${total.toFixed(2)}</span>
+                <span className="text-primary">${total.toFixed(2)}</span>
               </div>
               <Button
-                className="w-full"
+                className="w-full rounded-lg font-semibold text-base py-3 hover:shadow-lg transition-all duration-200"
                 onClick={handleSubmit}
                 disabled={submitting || (orderType === "DINE_IN" && !selectedTable) || (orderType === "DELIVERY" && !selectedAddress)}
               >

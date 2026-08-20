@@ -4,13 +4,13 @@ import * as React from "react"
 import Link from "next/link"
 import { usePathname } from "next/navigation"
 import { cn } from "@/lib/utils"
-import { Avatar } from "@/components/ui/avatar"
 import { Home, ShoppingCart, ClipboardList, MenuSquare, Settings, LogOut } from "lucide-react"
+import { ProfileDropdown } from "@/components/layout/profile-dropdown"
 
 const navItems = [
-  { href: "/(customer)/menu", label: "Menu", icon: MenuSquare },
-  { href: "/(customer)/cart", label: "Cart", icon: ShoppingCart },
-  { href: "/(customer)/orders", label: "Orders", icon: ClipboardList },
+  { href: "/customer/menu", label: "Menu", icon: MenuSquare },
+  { href: "/customer/cart", label: "Cart", icon: ShoppingCart },
+  { href: "/customer/orders", label: "Orders", icon: ClipboardList },
 ]
 
 export function CustomerHeader() {
@@ -32,9 +32,7 @@ export function CustomerHeader() {
           ))}
         </nav>
         <div className="flex items-center gap-3">
-          <Link href="/profile">
-            <Avatar fallback="U" />
-          </Link>
+          <ProfileDropdown />
         </div>
       </div>
     </header>
@@ -50,10 +48,10 @@ export function AdminHeader() {
           OrderLy Admin
         </Link>
         <nav className="hidden md:flex items-center gap-6">
-          <Link href="/(admin)/dashboard" className="text-sm font-medium text-muted-foreground hover:text-primary">Dashboard</Link>
-          <Link href="/(admin)/menu" className="text-sm font-medium text-muted-foreground hover:text-primary">Menu</Link>
-          <Link href="/(admin)/tables" className="text-sm font-medium text-muted-foreground hover:text-primary">Tables</Link>
-          <Link href="/(admin)/orders" className="text-sm font-medium text-muted-foreground hover:text-primary">Orders</Link>
+          <Link href="/admin/dashboard" className="text-sm font-medium text-muted-foreground hover:text-primary">Dashboard</Link>
+          <Link href="/admin/menu" className="text-sm font-medium text-muted-foreground hover:text-primary">Menu</Link>
+          <Link href="/admin/tables" className="text-sm font-medium text-muted-foreground hover:text-primary">Tables</Link>
+          <Link href="/admin/orders" className="text-sm font-medium text-muted-foreground hover:text-primary">Orders</Link>
         </nav>
         <div className="flex items-center gap-3">
           <Link href="/api/auth/logout" className="flex items-center gap-1 text-sm text-muted-foreground hover:text-destructive">

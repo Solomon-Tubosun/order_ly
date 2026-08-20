@@ -10,7 +10,7 @@ import { Badge } from "@/components/ui/badge"
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs"
 import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell } from "@/components/ui/table"
 import { Dialog, DialogTitle, DialogDescription, DialogContent, DialogFooter, DialogClose } from "@/components/ui/dialog"
-import { Plus, Pencil, Trash2 } from "lucide-react"
+import { Plus, Pencil, Trash2, Tag, UtensilsCrossed, Search } from "lucide-react"
 
 interface Category {
   id: string
@@ -41,6 +41,8 @@ export default function MenuPage() {
   const [editingCategory, setEditingCategory] = useState<Category | null>(null)
   const [editingItem, setEditingItem] = useState<MenuItem | null>(null)
   const [submitting, setSubmitting] = useState(false)
+  const [categorySearch, setCategorySearch] = useState("")
+  const [itemSearch, setItemSearch] = useState("")
 
   const [categoryForm, setCategoryForm] = useState({ name: "", description: "", sortOrder: 0, isVisible: true })
   const [itemForm, setItemForm] = useState({
@@ -175,60 +177,94 @@ export default function MenuPage() {
     if (res.ok) await fetchItems()
   }
 
+  const filteredCategories = categories.filter((c) =>
+    c.name.toLowerCase().includes(categorySearch.toLowerCase()) ||
+    (c.description && c.description.toLowerCase().includes(categorySearch.toLowerCase()))
+  )
+
+  const filteredItems = items.filter((item) =>
+    item.name.toLowerCase().includes(itemSearch.toLowerCase()) ||
+    item.category.name.toLowerCase().includes(itemSearch.toLowerCase())
+  )
+
   return (
     <div>
-      <div className="mb-6">
-        <h1 className="text-3xl font-bold">Menu Management</h1>
-        <p className="text-muted-foreground">Manage categories and menu items.</p>
+      <div className="mb-8">
+        <h1 className="text-4xl font-bold tracking-tight">Menu Management</h1>
+        <p className="text-muted-foreground mt-2 text-lg">Manage categories and menu items.</p>
       </div>
 
-      <Tabs defaultValue="categories" className="space-y-4">
-        <TabsList>
-          <TabsTrigger value="categories">Categories</TabsTrigger>
-          <TabsTrigger value="items">Menu Items</TabsTrigger>
+      <Tabs defaultValue="categories" className="space-y-6">
+        <TabsList className="bg-muted/60 p-1.5 rounded-xl">
+          <TabsTrigger value="categories" className="rounded-lg data-[state=active]:bg-background data-[state=active]:shadow-sm">
+            <Tag className="h-4 w-4 mr-2" />
+            Categories
+          </TabsTrigger>
+          <TabsTrigger value="items" className="rounded-lg data-[state=active]:bg-background data-[state=active]:shadow-sm">
+            <UtensilsCrossed className="h-4 w-4 mr-2" />
+            Menu Items
+          </TabsTrigger>
         </TabsList>
 
-        <TabsContent value="categories">
-          <Card>
-            <CardHeader className="flex flex-row items-center justify-between">
-              <CardTitle>Categories</CardTitle>
-              <Button onClick={() => openCategoryDialog()}>
-                <Plus className="h-4 w-4 mr-2" />
-                Add Category
-              </Button>
+        <TabsContent value="categories" className="space-y-4">
+          <Card className="border-0 shadow-md">
+            <CardHeader className="flex flex-row items-center justify-between border-b border-border/60">
+              <div>
+                <CardTitle className="text-xl">Categories</CardTitle>
+                <p className="text-sm text-muted-foreground mt-1">{categories.length} total categories</p>
+              </div>
+              <div className="flex items-center gap-3">
+                <div className="relative">
+                  <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+                  <Input
+                    placeholder="Search categories..."
+                    value={categorySearch}
+                    onChange={(e) => setCategorySearch(e.target.value)}
+                    className="pl-9 w-64 rounded-lg"
+                  />
+                </div>
+                <Button onClick={() => openCategoryDialog()} className="rounded-lg shadow-sm hover:shadow-md transition-shadow">
+                  <Plus className="h-4 w-4 mr-2" />
+                  Add Category
+                </Button>
+              </div>
             </CardHeader>
-            <CardContent>
+            <CardContent className="p-0">
               {categories.length === 0 ? (
-                <p className="text-muted-foreground">No categories found.</p>
+                <div className="py-12 text-center text-muted-foreground">
+                  <Tag className="h-12 w-12 mx-auto mb-3 opacity-40" />
+                  <p className="text-lg">No categories found.</p>
+                  <p className="text-sm mt-1">Create your first category to get started.</p>
+                </div>
               ) : (
                 <Table>
                   <TableHeader>
-                    <TableRow>
-                      <TableHead>Name</TableHead>
-                      <TableHead>Description</TableHead>
-                      <TableHead>Sort Order</TableHead>
-                      <TableHead>Status</TableHead>
-                      <TableHead className="text-right">Actions</TableHead>
+                    <TableRow className="hover:bg-transparent">
+                      <TableHead className="pl-6 font-semibold text-muted-foreground">Name</TableHead>
+                      <TableHead className="font-semibold text-muted-foreground">Description</TableHead>
+                      <TableHead className="font-semibold text-muted-foreground">Sort Order</TableHead>
+                      <TableHead className="font-semibold text-muted-foreground">Status</TableHead>
+                      <TableHead className="text-right pr-6 font-semibold text-muted-foreground">Actions</TableHead>
                     </TableRow>
                   </TableHeader>
                   <TableBody>
-                    {categories.map((category) => (
-                      <TableRow key={category.id}>
-                        <TableCell className="font-medium">{category.name}</TableCell>
-                        <TableCell>{category.description || "-"}</TableCell>
-                        <TableCell>{category.sortOrder}</TableCell>
+                    {filteredCategories.map((category) => (
+                      <TableRow key={category.id} className="group hover:bg-muted/40 transition-colors">
+                        <TableCell className="pl-6 font-medium">{category.name}</TableCell>
+                        <TableCell className="text-muted-foreground max-w-xs truncate">{category.description || "-"}</TableCell>
+                        <TableCell className="text-muted-foreground">{category.sortOrder}</TableCell>
                         <TableCell>
-                          <Badge variant={category.isVisible ? "success" : "secondary"}>
+                          <Badge variant={category.isVisible ? "success" : "secondary"} className="rounded-md">
                             {category.isVisible ? "Visible" : "Hidden"}
                           </Badge>
                         </TableCell>
-                        <TableCell className="text-right">
-                          <div className="flex justify-end gap-2">
-                            <Button variant="ghost" className="h-8 w-8 p-0" onClick={() => openCategoryDialog(category)}>
+                        <TableCell className="text-right pr-6">
+                          <div className="flex justify-end gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
+                            <Button variant="ghost" className="h-8 w-8 p-0 rounded-lg hover:bg-primary/10 hover:text-primary" onClick={() => openCategoryDialog(category)}>
                               <Pencil className="h-4 w-4" />
                             </Button>
-                            <Button variant="ghost" className="h-8 w-8 p-0" onClick={() => handleDeleteCategory(category.id)}>
-                              <Trash2 className="h-4 w-4 text-destructive" />
+                            <Button variant="ghost" className="h-8 w-8 p-0 rounded-lg hover:bg-destructive/10 hover:text-destructive" onClick={() => handleDeleteCategory(category.id)}>
+                              <Trash2 className="h-4 w-4" />
                             </Button>
                           </div>
                         </TableCell>
@@ -241,51 +277,69 @@ export default function MenuPage() {
           </Card>
         </TabsContent>
 
-        <TabsContent value="items">
-          <Card>
-            <CardHeader className="flex flex-row items-center justify-between">
-              <CardTitle>Menu Items</CardTitle>
-              <Button onClick={() => openItemDialog()}>
-                <Plus className="h-4 w-4 mr-2" />
-                Add Item
-              </Button>
+        <TabsContent value="items" className="space-y-4">
+          <Card className="border-0 shadow-md">
+            <CardHeader className="flex flex-row items-center justify-between border-b border-border/60">
+              <div>
+                <CardTitle className="text-xl">Menu Items</CardTitle>
+                <p className="text-sm text-muted-foreground mt-1">{items.length} total items</p>
+              </div>
+              <div className="flex items-center gap-3">
+                <div className="relative">
+                  <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+                  <Input
+                    placeholder="Search items..."
+                    value={itemSearch}
+                    onChange={(e) => setItemSearch(e.target.value)}
+                    className="pl-9 w-64 rounded-lg"
+                  />
+                </div>
+                <Button onClick={() => openItemDialog()} className="rounded-lg shadow-sm hover:shadow-md transition-shadow">
+                  <Plus className="h-4 w-4 mr-2" />
+                  Add Item
+                </Button>
+              </div>
             </CardHeader>
-            <CardContent>
+            <CardContent className="p-0">
               {items.length === 0 ? (
-                <p className="text-muted-foreground">No menu items found.</p>
+                <div className="py-12 text-center text-muted-foreground">
+                  <UtensilsCrossed className="h-12 w-12 mx-auto mb-3 opacity-40" />
+                  <p className="text-lg">No menu items found.</p>
+                  <p className="text-sm mt-1">Add your first menu item to get started.</p>
+                </div>
               ) : (
                 <Table>
                   <TableHeader>
-                    <TableRow>
-                      <TableHead>Name</TableHead>
-                      <TableHead>Category</TableHead>
-                      <TableHead>Price</TableHead>
-                      <TableHead>Status</TableHead>
-                      <TableHead>Popular</TableHead>
-                      <TableHead className="text-right">Actions</TableHead>
+                    <TableRow className="hover:bg-transparent">
+                      <TableHead className="pl-6 font-semibold text-muted-foreground">Name</TableHead>
+                      <TableHead className="font-semibold text-muted-foreground">Category</TableHead>
+                      <TableHead className="font-semibold text-muted-foreground">Price</TableHead>
+                      <TableHead className="font-semibold text-muted-foreground">Status</TableHead>
+                      <TableHead className="font-semibold text-muted-foreground">Popular</TableHead>
+                      <TableHead className="text-right pr-6 font-semibold text-muted-foreground">Actions</TableHead>
                     </TableRow>
                   </TableHeader>
                   <TableBody>
-                    {items.map((item) => (
-                      <TableRow key={item.id}>
-                        <TableCell className="font-medium">{item.name}</TableCell>
-                        <TableCell>{item.category.name}</TableCell>
-                        <TableCell>${parseFloat(item.price).toFixed(2)}</TableCell>
+                    {filteredItems.map((item) => (
+                      <TableRow key={item.id} className="group hover:bg-muted/40 transition-colors">
+                        <TableCell className="pl-6 font-medium">{item.name}</TableCell>
+                        <TableCell className="text-muted-foreground">{item.category.name}</TableCell>
+                        <TableCell className="font-semibold text-primary">${parseFloat(item.price).toFixed(2)}</TableCell>
                         <TableCell>
-                          <Badge variant={item.isAvailable ? "success" : "secondary"}>
+                          <Badge variant={item.isAvailable ? "success" : "secondary"} className="rounded-md">
                             {item.isAvailable ? "Available" : "Unavailable"}
                           </Badge>
                         </TableCell>
                         <TableCell>
-                          {item.isPopular && <Badge variant="warning">Popular</Badge>}
+                          {item.isPopular && <Badge variant="warning" className="rounded-md">Popular</Badge>}
                         </TableCell>
-                        <TableCell className="text-right">
-                          <div className="flex justify-end gap-2">
-                            <Button variant="ghost" className="h-8 w-8 p-0" onClick={() => openItemDialog(item)}>
+                        <TableCell className="text-right pr-6">
+                          <div className="flex justify-end gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
+                            <Button variant="ghost" className="h-8 w-8 p-0 rounded-lg hover:bg-primary/10 hover:text-primary" onClick={() => openItemDialog(item)}>
                               <Pencil className="h-4 w-4" />
                             </Button>
-                            <Button variant="ghost" className="h-8 w-8 p-0" onClick={() => handleDeleteItem(item.id)}>
-                              <Trash2 className="h-4 w-4 text-destructive" />
+                            <Button variant="ghost" className="h-8 w-8 p-0 rounded-lg hover:bg-destructive/10 hover:text-destructive" onClick={() => handleDeleteItem(item.id)}>
+                              <Trash2 className="h-4 w-4" />
                             </Button>
                           </div>
                         </TableCell>
@@ -305,46 +359,50 @@ export default function MenuPage() {
           {editingCategory ? "Update the category details below." : "Create a new menu category."}
         </DialogDescription>
         <form onSubmit={handleCategorySubmit}>
-          <DialogContent className="space-y-4">
+          <DialogContent className="space-y-5">
             <div className="space-y-2">
-              <Label htmlFor="cat-name">Name</Label>
+              <Label htmlFor="cat-name" className="text-sm font-medium">Name</Label>
               <Input
                 id="cat-name"
                 value={categoryForm.name}
                 onChange={(e) => setCategoryForm({ ...categoryForm, name: e.target.value })}
                 required
+                className="rounded-lg"
               />
             </div>
             <div className="space-y-2">
-              <Label htmlFor="cat-desc">Description</Label>
+              <Label htmlFor="cat-desc" className="text-sm font-medium">Description</Label>
               <Textarea
                 id="cat-desc"
                 value={categoryForm.description}
                 onChange={(e) => setCategoryForm({ ...categoryForm, description: e.target.value })}
+                className="rounded-lg"
               />
             </div>
             <div className="space-y-2">
-              <Label htmlFor="cat-sort">Sort Order</Label>
+              <Label htmlFor="cat-sort" className="text-sm font-medium">Sort Order</Label>
               <Input
                 id="cat-sort"
                 type="number"
                 value={categoryForm.sortOrder}
                 onChange={(e) => setCategoryForm({ ...categoryForm, sortOrder: parseInt(e.target.value) || 0 })}
+                className="rounded-lg"
               />
             </div>
-            <div className="flex items-center gap-2">
+            <div className="flex items-center gap-3 p-3 rounded-lg bg-muted/40">
               <input
                 type="checkbox"
                 id="cat-visible"
                 checked={categoryForm.isVisible}
                 onChange={(e) => setCategoryForm({ ...categoryForm, isVisible: e.target.checked })}
+                className="h-4 w-4 rounded border-input accent-primary"
               />
-              <Label htmlFor="cat-visible">Visible</Label>
+              <Label htmlFor="cat-visible" className="text-sm font-medium cursor-pointer">Visible</Label>
             </div>
           </DialogContent>
           <DialogFooter>
             <DialogClose />
-            <Button type="submit" disabled={submitting}>
+            <Button type="submit" disabled={submitting} className="rounded-lg shadow-sm">
               {submitting ? "Saving..." : editingCategory ? "Update" : "Create"}
             </Button>
           </DialogFooter>
@@ -357,26 +415,28 @@ export default function MenuPage() {
           {editingItem ? "Update the menu item details below." : "Create a new menu item."}
         </DialogDescription>
         <form onSubmit={handleItemSubmit}>
-          <DialogContent className="space-y-4">
+          <DialogContent className="space-y-5 max-h-[80vh] overflow-y-auto">
             <div className="space-y-2">
-              <Label htmlFor="item-name">Name</Label>
+              <Label htmlFor="item-name" className="text-sm font-medium">Name</Label>
               <Input
                 id="item-name"
                 value={itemForm.name}
                 onChange={(e) => setItemForm({ ...itemForm, name: e.target.value })}
                 required
+                className="rounded-lg"
               />
             </div>
             <div className="space-y-2">
-              <Label htmlFor="item-desc">Description</Label>
+              <Label htmlFor="item-desc" className="text-sm font-medium">Description</Label>
               <Textarea
                 id="item-desc"
                 value={itemForm.description}
                 onChange={(e) => setItemForm({ ...itemForm, description: e.target.value })}
+                className="rounded-lg"
               />
             </div>
             <div className="space-y-2">
-              <Label htmlFor="item-price">Price</Label>
+              <Label htmlFor="item-price" className="text-sm font-medium">Price</Label>
               <Input
                 id="item-price"
                 type="number"
@@ -384,23 +444,25 @@ export default function MenuPage() {
                 value={itemForm.price}
                 onChange={(e) => setItemForm({ ...itemForm, price: e.target.value })}
                 required
+                className="rounded-lg"
               />
             </div>
             <div className="space-y-2">
-              <Label htmlFor="item-image">Image URL</Label>
+              <Label htmlFor="item-image" className="text-sm font-medium">Image URL</Label>
               <Input
                 id="item-image"
                 value={itemForm.image}
                 onChange={(e) => setItemForm({ ...itemForm, image: e.target.value })}
+                className="rounded-lg"
               />
             </div>
             <div className="space-y-2">
-              <Label htmlFor="item-cat">Category</Label>
+              <Label htmlFor="item-cat" className="text-sm font-medium">Category</Label>
               <select
                 id="item-cat"
                 value={itemForm.categoryId}
                 onChange={(e) => setItemForm({ ...itemForm, categoryId: e.target.value })}
-                className="flex h-9 w-full rounded-md border border-input bg-transparent px-3 py-1 text-sm shadow-sm"
+                className="flex h-10 w-full rounded-lg border border-input bg-transparent px-3 py-2 text-sm shadow-sm"
                 required
               >
                 <option value="">Select a category</option>
@@ -410,23 +472,25 @@ export default function MenuPage() {
               </select>
             </div>
             <div className="space-y-2">
-              <Label htmlFor="item-sort">Sort Order</Label>
+              <Label htmlFor="item-sort" className="text-sm font-medium">Sort Order</Label>
               <Input
                 id="item-sort"
                 type="number"
                 value={itemForm.sortOrder}
                 onChange={(e) => setItemForm({ ...itemForm, sortOrder: parseInt(e.target.value) || 0 })}
+                className="rounded-lg"
               />
             </div>
-            <div className="flex items-center gap-4">
+            <div className="flex items-center gap-6 p-3 rounded-lg bg-muted/40">
               <div className="flex items-center gap-2">
                 <input
                   type="checkbox"
                   id="item-available"
                   checked={itemForm.isAvailable}
                   onChange={(e) => setItemForm({ ...itemForm, isAvailable: e.target.checked })}
+                  className="h-4 w-4 rounded border-input accent-primary"
                 />
-                <Label htmlFor="item-available">Available</Label>
+                <Label htmlFor="item-available" className="text-sm font-medium cursor-pointer">Available</Label>
               </div>
               <div className="flex items-center gap-2">
                 <input
@@ -434,14 +498,15 @@ export default function MenuPage() {
                   id="item-popular"
                   checked={itemForm.isPopular}
                   onChange={(e) => setItemForm({ ...itemForm, isPopular: e.target.checked })}
+                  className="h-4 w-4 rounded border-input accent-primary"
                 />
-                <Label htmlFor="item-popular">Popular</Label>
+                <Label htmlFor="item-popular" className="text-sm font-medium cursor-pointer">Popular</Label>
               </div>
             </div>
           </DialogContent>
           <DialogFooter>
             <DialogClose />
-            <Button type="submit" disabled={submitting}>
+            <Button type="submit" disabled={submitting} className="rounded-lg shadow-sm">
               {submitting ? "Saving..." : editingItem ? "Update" : "Create"}
             </Button>
           </DialogFooter>

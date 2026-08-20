@@ -8,6 +8,7 @@ import { Input } from "@/components/ui/input"
 import { FormField, FormWrapper } from "@/components/shared/form-wrapper"
 import { z } from "zod"
 import { useToast } from "@/components/ui/toast"
+import { UtensilsCrossed } from "lucide-react"
 
 const registerSchema = z.object({
   name: z.string().min(2, "Name must be at least 2 characters"),
@@ -39,32 +40,41 @@ export default function RegisterPage() {
   }
 
   return (
-    <div className="w-full space-y-6 rounded-lg border bg-card p-8 shadow">
-        <div className="space-y-2 text-center">
-          <h1 className="text-2xl font-bold">Create an account</h1>
-          <p className="text-muted-foreground">Join OrderLy to start ordering</p>
+    <div className="flex-1 flex items-center justify-center px-4 py-12">
+      <div className="w-full max-w-md">
+        <div className="rounded-2xl border border-border bg-card p-8 shadow-xl">
+          <div className="flex flex-col items-center space-y-4 mb-8">
+            <div className="p-3 rounded-xl bg-gradient-to-br from-orange-500 to-amber-500 shadow-lg">
+              <UtensilsCrossed className="h-8 w-8 text-white" />
+            </div>
+            <div className="text-center">
+              <h1 className="text-3xl font-bold tracking-tight">Create an account</h1>
+              <p className="text-muted-foreground mt-1">Join OrderLy to start ordering</p>
+            </div>
+          </div>
+          <FormWrapper schema={registerSchema} defaultValues={{ name: "", email: "", password: "", phone: "" }} onSubmit={onSubmit} submitLabel="Sign Up" isLoading={loading}>
+            {(form) => (
+              <div className="space-y-5">
+                <FormField label="Full Name" error={form.formState.errors.name?.message} required>
+                  <Input placeholder="John Doe" {...form.register("name")} className="rounded-lg" />
+                </FormField>
+                <FormField label="Email" error={form.formState.errors.email?.message} required>
+                  <Input type="email" placeholder="you@example.com" {...form.register("email")} className="rounded-lg" />
+                </FormField>
+                <FormField label="Password" error={form.formState.errors.password?.message} required>
+                  <Input type="password" placeholder="••••••••" {...form.register("password")} className="rounded-lg" />
+                </FormField>
+                <FormField label="Phone (optional)" error={form.formState.errors.phone?.message}>
+                  <Input placeholder="+234 800 000 0000" {...form.register("phone")} className="rounded-lg" />
+                </FormField>
+              </div>
+            )}
+          </FormWrapper>
+          <p className="text-center text-sm text-muted-foreground mt-6">
+            Already have an account? <Link href="/login" className="text-primary font-medium hover:underline">Sign in</Link>
+          </p>
         </div>
-        <FormWrapper schema={registerSchema} defaultValues={{ name: "", email: "", password: "", phone: "" }} onSubmit={onSubmit} submitLabel="Sign Up" isLoading={loading}>
-          {(form) => (
-            <>
-              <FormField label="Full Name" error={form.formState.errors.name?.message} required>
-                <Input placeholder="John Doe" {...form.register("name")} />
-              </FormField>
-              <FormField label="Email" error={form.formState.errors.email?.message} required>
-                <Input type="email" placeholder="you@example.com" {...form.register("email")} />
-              </FormField>
-              <FormField label="Password" error={form.formState.errors.password?.message} required>
-                <Input type="password" placeholder="••••••••" {...form.register("password")} />
-              </FormField>
-              <FormField label="Phone (optional)" error={form.formState.errors.phone?.message}>
-                <Input placeholder="+234 800 000 0000" {...form.register("phone")} />
-              </FormField>
-            </>
-          )}
-        </FormWrapper>
-        <p className="text-center text-sm text-muted-foreground">
-          Already have an account? <Link href="/login" className="text-primary hover:underline">Sign in</Link>
-        </p>
       </div>
+    </div>
   )
 }

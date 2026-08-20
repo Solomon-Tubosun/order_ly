@@ -13,11 +13,11 @@ import type { Order } from "@/lib/types"
 
 type StatusTab = "PENDING" | "CONFIRMED" | "PREPARING" | "READY"
 
-const STATUS_CONFIG: Record<StatusTab, { label: string; icon: React.ElementType; badgeVariant: "default" | "secondary" | "destructive" | "outline" | "success" | "warning" }> = {
-  PENDING: { label: "Pending", icon: Clock, badgeVariant: "warning" },
-  CONFIRMED: { label: "Confirmed", icon: Package, badgeVariant: "default" },
-  PREPARING: { label: "Preparing", icon: ChefHat, badgeVariant: "secondary" },
-  READY: { label: "Ready", icon: Package, badgeVariant: "success" },
+const STATUS_CONFIG: Record<StatusTab, { label: string; icon: React.ElementType; badgeVariant: "default" | "secondary" | "destructive" | "outline" | "success" | "warning"; color: string }> = {
+  PENDING: { label: "Pending", icon: Clock, badgeVariant: "warning", color: "from-orange-500 to-amber-500" },
+  CONFIRMED: { label: "Confirmed", icon: Package, badgeVariant: "default", color: "from-blue-500 to-cyan-500" },
+  PREPARING: { label: "Preparing", icon: ChefHat, badgeVariant: "secondary", color: "from-purple-500 to-indigo-500" },
+  READY: { label: "Ready", icon: Package, badgeVariant: "success", color: "from-green-500 to-emerald-500" },
 }
 
 const STATUS_ACTIONS: Record<StatusTab, { label: string; nextStatus: StatusTab | "COMPLETED"; variant: "default" | "outline" | "destructive" | "secondary" }> = {
@@ -94,20 +94,23 @@ export default function KitchenOrdersPage() {
           </div>
 
           <Tabs value={activeTab} onValueChange={(v) => setActiveTab(v as StatusTab)} className="w-full">
-            <TabsList className="mb-8 h-auto p-2 flex-wrap">
+            <TabsList className="mb-8 h-auto p-2 flex-wrap gap-2 rounded-xl bg-muted/60">
               {ACTIVE_STATUSES.map((status) => {
                 const config = STATUS_CONFIG[status]
                 const count = getOrdersByStatus(status).length
+                const Icon = config.icon
                 return (
                   <TabsTrigger
                     key={status}
                     value={status}
-                    className="flex items-center gap-2 px-6 py-4 text-xl data-[state=active]:shadow-md"
+                    className="flex items-center gap-2 px-6 py-4 text-xl rounded-lg data-[state=active]:shadow-lg data-[state=active]:bg-background transition-all duration-200"
                   >
-                    <config.icon className="h-6 w-6" />
+                    <div className={`p-1.5 rounded-md bg-gradient-to-br ${config.color}`}>
+                      <Icon className="h-5 w-5 text-white" />
+                    </div>
                     {config.label}
                     {count > 0 && (
-                      <Badge variant={config.badgeVariant} className="ml-1 text-sm">
+                      <Badge variant={config.badgeVariant} className="ml-1 text-sm font-bold">
                         {count}
                       </Badge>
                     )}
@@ -118,6 +121,8 @@ export default function KitchenOrdersPage() {
 
             {ACTIVE_STATUSES.map((status) => {
               const statusOrders = getOrdersByStatus(status)
+              const Icon = STATUS_CONFIG[status].icon
+              const color = STATUS_CONFIG[status].color
               return (
                 <TabsContent key={status} value={status} className="mt-0">
                   {loading ? (
@@ -140,57 +145,54 @@ export default function KitchenOrdersPage() {
                     </div>
                   ) : statusOrders.length === 0 ? (
                     <div className="col-span-full flex flex-col items-center justify-center py-24 text-muted-foreground">
-                      {(() => {
-                        const Icon = STATUS_CONFIG[status].icon
-                        return (
-                          <>
-                            <Icon className="h-20 w-20 mb-4 opacity-40" />
-                            <p className="text-3xl font-medium">No {STATUS_CONFIG[status].label.toLowerCase()} orders</p>
-                          </>
-                        )
-                      })()}
+                      <Icon className="h-20 w-20 mb-4 opacity-40" />
+                      <p className="text-3xl font-medium">No {STATUS_CONFIG[status].label.toLowerCase()} orders</p>
                     </div>
                   ) : (
                     <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
                       {statusOrders.map((order) => (
-                        <Card key={order.id} className="flex flex-col p-6 hover:shadow-xl transition-shadow border-2">
-                          <CardHeader className="p-0 pb-5">
+                        <Card
+                          key={order.id}
+                          className="flex flex-col overflow-hidden border-2 hover:shadow-2xl transition-all duration-300 hover:-translate-y-1"
+                        >
+                          <div className={`h-2 bg-gradient-to-r ${color}`} />
+                          <CardHeader className="p-5 pb-4">
                             <div className="flex justify-between items-start gap-4">
                               <div>
-                                <CardTitle className="text-4xl font-bold">#{order.orderNumber}</CardTitle>
-                                <CardDescription className="text-xl mt-2">
+                                <CardTitle className="text-4xl font-bold tracking-tight">#{order.orderNumber}</CardTitle>
+                                <CardDescription className="text-xl mt-2 leading-relaxed">
                                   {order.type === "DINE_IN" && order.table ? (
                                     <span className="flex items-center gap-2">
-                                      <MapPin className="h-6 w-6" />
+                                      <MapPin className="h-6 w-6 text-primary" />
                                       Table {order.table.number}{order.table.label ? ` (${order.table.label})` : ""}
                                     </span>
                                   ) : (
                                     <span className="flex items-center gap-2">
-                                      <MapPin className="h-6 w-6" />
+                                      <MapPin className="h-6 w-6 text-primary" />
                                       {order.type === "DELIVERY" ? "Delivery Order" : order.type}
                                     </span>
                                   )}
                                   {order.customerName && (
                                     <span className="flex items-center gap-2 mt-2">
-                                      <User className="h-6 w-6" />
+                                      <User className="h-6 w-6 text-primary" />
                                       {order.customerName}
                                     </span>
                                   )}
                                   {order.customerPhone && (
                                     <span className="flex items-center gap-2 mt-2">
-                                      <Phone className="h-6 w-6" />
+                                      <Phone className="h-6 w-6 text-primary" />
                                       {order.customerPhone}
                                     </span>
                                   )}
                                 </CardDescription>
                               </div>
-                              <Badge variant={STATUS_CONFIG[order.status as StatusTab].badgeVariant} className="text-lg px-4 py-2">
+                              <Badge variant={STATUS_CONFIG[order.status as StatusTab].badgeVariant} className="text-lg px-4 py-2 rounded-lg shadow-sm shrink-0">
                                 {STATUS_CONFIG[order.status as StatusTab].label}
                               </Badge>
                             </div>
                           </CardHeader>
-                          <CardContent className="p-0 flex-1">
-                            <div className="space-y-4 mt-2">
+                          <CardContent className="p-5 pt-0 flex-1">
+                            <div className="space-y-3 mt-2">
                               {order.orderItems.map((item) => (
                                 <div
                                   key={item.id}
@@ -216,10 +218,9 @@ export default function KitchenOrdersPage() {
                               )}
                             </div>
                           </CardContent>
-                          <CardFooter className="p-0 pt-6">
+                          <CardFooter className="p-5 pt-4 border-t border-border/50">
                             <Button
-                              className="w-full h-16 text-xl font-bold"
-                              variant={STATUS_ACTIONS[order.status as StatusTab]?.variant || "default"}
+                              className={`w-full h-16 text-xl font-bold rounded-lg bg-gradient-to-r ${color} hover:opacity-90 transition-opacity shadow-lg`}
                               onClick={() =>
                                 handleStatusUpdate(order.id, STATUS_ACTIONS[order.status as StatusTab]?.nextStatus || order.status)
                               }
