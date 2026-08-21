@@ -57,6 +57,10 @@ export async function PUT(request: NextRequest) {
     create: {
       ...validated,
       slug,
+      name: validated.name || "OrderLy",
+      phone: validated.phone || "",
+      email: validated.email || "",
+      address: validated.address || "",
       deliveryFee: validated.deliveryFee ?? 0,
       minOrder: validated.minOrder ?? 0,
       estimatedDeliveryMinutes: validated.estimatedDeliveryMinutes ?? 30,

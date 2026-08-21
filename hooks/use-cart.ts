@@ -38,9 +38,9 @@ export function useCart() {
       const existing = prev.find((i) => i.menuItem.id === menuItemId)
       let next: CartItem[]
       if (existing) {
-        next = prev.map((i) => (i.menuItem.id === menuItemId ? { ...i, quantity: i.quantity + quantity, notes: notes || i.notes } : i))
+        next = prev.map((i) => (i.menuItem.id === menuItemId ? { ...i, quantity: i.quantity + quantity, notes: notes ?? i.notes ?? "" } : i))
       } else {
-        next = [...prev, { id: crypto.randomUUID(), menuItem: { id: menuItemId, name: "", price: 0, categoryId: "", category: { id: "", name: "", description: null, sortOrder: 0, isVisible: true } }, quantity, notes: notes || "" }]
+        next = [...prev, { id: crypto.randomUUID(), menuItem: { id: menuItemId, name: "", price: 0, categoryId: "", category: { id: "", name: "", description: "", sortOrder: 0, isVisible: true }, isAvailable: true, isPopular: false, sortOrder: 0 }, quantity, notes: notes ?? "" }]
       }
       saveLocalCart(next)
       return next
@@ -55,7 +55,8 @@ export function useCart() {
       if (!res.ok) throw new Error("API sync failed")
       const data = await res.json()
       setItems((prev) => {
-        const next = prev.map((i) => (i.menuItem.id === menuItemId ? { ...data } : i))
+        const normalized = { ...data, notes: data.notes ?? "" }
+        const next = prev.map((i) => (i.menuItem.id === menuItemId ? { ...normalized, menuItem: { ...normalized.menuItem, isAvailable: normalized.menuItem.isAvailable ?? true, isPopular: normalized.menuItem.isPopular ?? false, sortOrder: normalized.menuItem.sortOrder ?? 0 } } : i))
         saveLocalCart(next)
         return next
       })
@@ -69,7 +70,7 @@ export function useCart() {
 
   const updateCartItem = useCallback(async (cartItemId: string, quantity: number, notes?: string) => {
     setItems((prev) => {
-      const next = prev.map((i) => (i.id === cartItemId ? { ...i, quantity, notes: notes || i.notes } : i))
+      const next = prev.map((i) => (i.id === cartItemId ? { ...i, quantity, notes: notes ?? i.notes ?? "" } : i))
       saveLocalCart(next)
       return next
     })
