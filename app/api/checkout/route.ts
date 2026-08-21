@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server"
 import { prisma } from "@/lib/db"
 import { auth } from "@/lib/auth"
+import { getDefaultRestaurantId } from "@/lib/restaurant"
 
 const GUEST_USER_EMAIL = "guest@orderly.local"
 
@@ -56,11 +57,12 @@ export async function POST(request: NextRequest) {
     })
 
     const subtotal = menuItems.reduce((sum, mi) => sum + Number(mi.price), 0)
+    const restaurantId = await getDefaultRestaurantId()
 
     const order = await prisma.order.create({
       data: {
         userId,
-        restaurantId: "default",
+        restaurantId,
         type,
         tableId: type === "DINE_IN" ? tableId : null,
         guests: type === "DINE_IN" ? guests : null,

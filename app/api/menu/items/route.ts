@@ -6,15 +6,26 @@ export async function GET(request: NextRequest) {
     const { searchParams } = new URL(request.url)
     const categoryId = searchParams.get("categoryId")
 
+    const restaurant = await prisma.restaurant.findFirst({
+      where: { slug: "default" },
+      select: { id: true },
+    })
+
+    if (!restaurant) {
+      console.warn("No restaurant found with slug 'default'")
+      return NextResponse.json([])
+    }
+
     const items = await prisma.menuItem.findMany({
       where: {
-        restaurantId: "default",
+        restaurantId: restaurant.id,
         ...(categoryId && { categoryId }),
       },
       include: { category: true },
       orderBy: { sortOrder: "asc" },
     })
 
+    console.log("Fetched menu items:", items.length, "for restaurant:", restaurant.id)
     return NextResponse.json(items)
   } catch (e) {
     console.error("Failed to fetch menu items:", e)
@@ -33,8 +44,17 @@ export async function POST(request: NextRequest) {
     const { createMenuItemSchema } = await import("@/lib/validations/menu-item")
     const validated = createMenuItemSchema.parse(body)
 
+    const restaurant = await prisma.restaurant.findFirst({
+      where: { slug: "default" },
+      select: { id: true },
+    })
+
+    if (!restaurant) {
+      return NextResponse.json({ error: "Restaurant not found" }, { status: 404 })
+    }
+
     const item = await prisma.menuItem.create({
-      data: { ...validated, restaurantId: "default" },
+      data: { ...validated, restaurantId: restaurant.id },
       include: { category: true },
     })
 
