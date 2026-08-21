@@ -11,6 +11,7 @@ import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs"
 import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell } from "@/components/ui/table"
 import { Dialog, DialogTitle, DialogDescription, DialogContent, DialogFooter, DialogClose } from "@/components/ui/dialog"
 import { Plus, Pencil, Trash2, Tag, UtensilsCrossed, Search } from "lucide-react"
+import { useToast } from "@/components/ui/toast"
 
 interface Category {
   id: string
@@ -34,13 +35,15 @@ interface MenuItem {
 }
 
 export default function MenuPage() {
+  const { addToast } = useToast()
   const [categories, setCategories] = useState<Category[]>([])
   const [items, setItems] = useState<MenuItem[]>([])
   const [categoryDialogOpen, setCategoryDialogOpen] = useState(false)
   const [itemDialogOpen, setItemDialogOpen] = useState(false)
   const [editingCategory, setEditingCategory] = useState<Category | null>(null)
   const [editingItem, setEditingItem] = useState<MenuItem | null>(null)
-  const [submitting, setSubmitting] = useState(false)
+  const [categorySubmitting, setCategorySubmitting] = useState(false)
+  const [itemSubmitting, setItemSubmitting] = useState(false)
   const [categorySearch, setCategorySearch] = useState("")
   const [itemSearch, setItemSearch] = useState("")
 
@@ -62,7 +65,7 @@ export default function MenuPage() {
   }, [])
 
   async function fetchCategories() {
-    const res = await fetch("/api/menu/categories")
+    const res = await fetch("/api/menu/categories", { credentials: "include" })
     if (res.ok) {
       const data = await res.json()
       setCategories(data)
@@ -70,7 +73,7 @@ export default function MenuPage() {
   }
 
   async function fetchItems() {
-    const res = await fetch("/api/menu/items")
+    const res = await fetch("/api/menu/items", { credentials: "include" })
     if (res.ok) {
       const data = await res.json()
       setItems(data)
@@ -124,7 +127,7 @@ export default function MenuPage() {
 
   async function handleCategorySubmit(e: React.FormEvent) {
     e.preventDefault()
-    setSubmitting(true)
+    setCategorySubmitting(true)
     const url = editingCategory ? `/api/menu/categories/${editingCategory.id}` : "/api/menu/categories"
     const method = editingCategory ? "PATCH" : "POST"
 
@@ -132,18 +135,23 @@ export default function MenuPage() {
       method,
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(categoryForm),
+      credentials: "include",
     })
 
     if (res.ok) {
       await fetchCategories()
       setCategoryDialogOpen(false)
+      addToast({ title: editingCategory ? "Category updated" : "Category created", description: editingCategory ? "Changes saved successfully" : "New category added" })
+    } else {
+      const err = await res.json().catch(() => ({ error: "Failed to save category" }))
+      addToast({ title: "Error", description: err.error || "Failed to save category", variant: "destructive" })
     }
-    setSubmitting(false)
+    setCategorySubmitting(false)
   }
 
   async function handleItemSubmit(e: React.FormEvent) {
     e.preventDefault()
-    setSubmitting(true)
+    setItemSubmitting(true)
     const url = editingItem ? `/api/menu/items/${editingItem.id}` : "/api/menu/items"
     const method = editingItem ? "PATCH" : "POST"
 
@@ -156,25 +164,36 @@ export default function MenuPage() {
       method,
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(payload),
+      credentials: "include",
     })
 
     if (res.ok) {
       await fetchItems()
       setItemDialogOpen(false)
+      addToast({ title: editingItem ? "Item updated" : "Item created", description: editingItem ? "Changes saved successfully" : "New menu item added" })
+    } else {
+      const err = await res.json().catch(() => ({ error: "Failed to save item" }))
+      addToast({ title: "Error", description: err.error || "Failed to save item", variant: "destructive" })
     }
-    setSubmitting(false)
+    setItemSubmitting(false)
   }
 
   async function handleDeleteCategory(id: string) {
     if (!confirm("Are you sure you want to delete this category?")) return
-    const res = await fetch(`/api/menu/categories/${id}`, { method: "DELETE" })
-    if (res.ok) await fetchCategories()
+    const res = await fetch(`/api/menu/categories/${id}`, { method: "DELETE", credentials: "include" })
+    if (res.ok) {
+      await fetchCategories()
+      addToast({ title: "Category deleted", description: "The category has been removed" })
+    }
   }
 
   async function handleDeleteItem(id: string) {
     if (!confirm("Are you sure you want to delete this item?")) return
-    const res = await fetch(`/api/menu/items/${id}`, { method: "DELETE" })
-    if (res.ok) await fetchItems()
+    const res = await fetch(`/api/menu/items/${id}`, { method: "DELETE", credentials: "include" })
+    if (res.ok) {
+      await fetchItems()
+      addToast({ title: "Item deleted", description: "The item has been removed" })
+    }
   }
 
   const filteredCategories = categories.filter((c) =>
@@ -402,8 +421,8 @@ export default function MenuPage() {
           </DialogContent>
           <DialogFooter>
             <DialogClose />
-            <Button type="submit" disabled={submitting} className="rounded-lg shadow-sm">
-              {submitting ? "Saving..." : editingCategory ? "Update" : "Create"}
+            <Button type="submit" disabled={categorySubmitting} className="rounded-lg shadow-sm">
+              {categorySubmitting ? "Saving..." : editingCategory ? "Update" : "Create"}
             </Button>
           </DialogFooter>
         </form>
@@ -506,8 +525,8 @@ export default function MenuPage() {
           </DialogContent>
           <DialogFooter>
             <DialogClose />
-            <Button type="submit" disabled={submitting} className="rounded-lg shadow-sm">
-              {submitting ? "Saving..." : editingItem ? "Update" : "Create"}
+            <Button type="submit" disabled={itemSubmitting} className="rounded-lg shadow-sm">
+              {itemSubmitting ? "Saving..." : editingItem ? "Update" : "Create"}
             </Button>
           </DialogFooter>
         </form>
