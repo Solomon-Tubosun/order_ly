@@ -189,7 +189,7 @@ export default function TrackOrderPage() {
                       <div className="flex items-center gap-3">
                         <div className="relative h-12 w-12 rounded-lg bg-muted/50 overflow-hidden shrink-0">
                           {item.menuItem.image ? (
-                            <Image src={item.menuItem.image} alt={item.menuItem.name} fill className="object-cover" />
+                            <Image src={item.menuItem.image} alt={item.menuItem.name} fill className="object-cover" unoptimized />
                           ) : (
                             <div className="flex items-center justify-center h-full text-xs text-muted-foreground">No Img</div>
                           )}

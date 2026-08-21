@@ -137,6 +137,7 @@ export default function MenuPage() {
                               alt={item.name}
                               fill
                               className="object-cover transition-transform duration-300 hover:scale-105"
+                              unoptimized
                             />
                           ) : (
                             <div className="flex items-center justify-center h-full text-muted-foreground text-sm">

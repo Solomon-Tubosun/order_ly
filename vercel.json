@@ -1,4 +1,9 @@
 {
   "framework": "nextjs",
-  "regions": ["iad1"]
+  "regions": ["iad1"],
+  "build": {
+    "env": {
+      "NEXT_PRIVATE_TURBOPACK": "0"
+    }
+  }
 }

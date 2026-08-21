@@ -17,10 +17,10 @@ A modern restaurant ordering platform supporting both **dine-in** and **delivery
 ### Prerequisites
 
 - Node.js 18+
-- PostgreSQL 14+
+- PostgreSQL 14+ (or Vercel Postgres)
 - npm or pnpm
 
-### Setup
+### Local Setup
 
 1. Clone and install dependencies
 ```bash
@@ -37,13 +37,70 @@ cp .env.example .env
 3. Set up the database
 ```bash
 npx prisma migrate dev --name init
-npx prisma db seed
+npm run db:seed
 ```
 
 4. Start the development server
 ```bash
 npm run dev
 ```
+
+## Deploying to Vercel
+
+### 1. Prepare Your Database
+
+Create a PostgreSQL database using one of these providers:
+- [Vercel Postgres](https://vercel.com/docs/storage/vercel-postgres) (recommended)
+- [Neon](https://neon.tech)
+- [Supabase](https://supabase.com)
+- [Railway](https://railway.app)
+
+### 2. Connect to Vercel
+
+1. Push your code to GitHub
+2. Import the project in [Vercel Dashboard](https://vercel.com/new)
+3. During import, add your `DATABASE_URL` as an environment variable
+
+### 3. Environment Variables
+
+Set these in Vercel Dashboard → Settings → Environment Variables:
+
+| Variable | Value | Required |
+|----------|-------|----------|
+| `DATABASE_URL` | Your PostgreSQL connection string | Yes |
+| `BETTER_AUTH_SECRET` | Generate with `npx auth secret` or `openssl rand -base64 32` | Yes |
+| `BETTER_AUTH_URL` | Your Vercel deployment URL (e.g., `https://order-ly.vercel.app`) | Yes |
+| `NEXT_PUBLIC_APP_URL` | Your Vercel deployment URL (e.g., `https://order-ly.vercel.app`) | Yes |
+| `POSTGRES_URL` | Same as `DATABASE_URL` (if using Vercel Postgres) | No |
+| `POSTGRES_PRISMA_URL` | Same as `DATABASE_URL` (if using Vercel Postgres) | No |
+| `POSTGRES_URL_NON_POOLING` | Non-pooled connection (if using Vercel Postgres) | No |
+
+### 4. Deploy
+
+Vercel will automatically:
+1. Install dependencies
+2. Run `prisma generate`
+3. Build the Next.js app
+
+### 5. Initialize Database
+
+After first deploy, run migrations:
+
+```bash
+# If using Vercel Postgres with Vercel CLI
+vercel env pull .env.local
+npx prisma migrate deploy
+npm run db:seed
+```
+
+Or use the Vercel Postgres dashboard to run SQL directly.
+
+### Important Notes
+
+- **Images**: Menu item images are stored as URLs. Ensure your image URLs are publicly accessible.
+- **Auth**: BetterAuth uses database-backed sessions. The `BETTER_AUTH_SECRET` must be set.
+- **Database**: The app uses a single restaurant with slug `default`. Run `db:seed` to initialize it.
+- **Serverless**: All API routes are compatible with Vercel Serverless Functions.
 
 ## Project Structure
 
