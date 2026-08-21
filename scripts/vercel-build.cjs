@@ -1,6 +1,6 @@
-import { execSync } from "child_process"
+const { execSync } = require("child_process")
 
-function run(command: string) {
+function run(command) {
   try {
     execSync(command, { stdio: "inherit" })
   } catch {
@@ -8,8 +8,6 @@ function run(command: string) {
     process.exit(1)
   }
 }
-
-run("npx prisma generate")
 
 try {
   run("npx prisma migrate deploy")
