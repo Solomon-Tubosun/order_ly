@@ -12,7 +12,8 @@
     "db:push": "prisma db push",
     "db:migrate": "prisma migrate dev",
     "db:deploy": "prisma migrate deploy",
-    "vercel-build": "npm run db:deploy && next build"
+    "db:baseline": "prisma migrate resolve --applied 20260821141400_init",
+    "vercel-build": "node scripts/vercel-build.js"
   },
   "dependencies": {
     "@hookform/resolvers": "^5.0.0",

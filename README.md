@@ -84,16 +84,31 @@ Vercel will automatically:
 
 ### 5. Initialize Database
 
-After first deploy, run migrations:
+> **Important**: If your database already has tables (from using `prisma db push`), you need to baseline it first.
 
+#### If your database is NEW:
 ```bash
-# If using Vercel Postgres with Vercel CLI
-vercel env pull .env.local
+# Run migrations and seed data
 npx prisma migrate deploy
 npm run db:seed
 ```
 
-Or use the Vercel Postgres dashboard to run SQL directly.
+#### If your database already has tables:
+```bash
+# Tell Prisma the initial migration is already applied
+npx prisma migrate resolve --applied 20260821141400_init
+
+# Now future migrations will work normally
+npx prisma migrate deploy
+npm run db:seed
+```
+
+#### Using Vercel CLI:
+```bash
+vercel env pull .env.local
+npm run db:baseline
+npm run db:seed
+```
 
 ### Important Notes
 
