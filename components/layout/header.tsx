@@ -52,6 +52,7 @@ export function AdminHeader() {
           <Link href="/admin/menu" className="text-sm font-medium text-muted-foreground hover:text-primary">Menu</Link>
           <Link href="/admin/tables" className="text-sm font-medium text-muted-foreground hover:text-primary">Tables</Link>
           <Link href="/admin/orders" className="text-sm font-medium text-muted-foreground hover:text-primary">Orders</Link>
+          <Link href="/admin/settings" className="text-sm font-medium text-muted-foreground hover:text-primary">Settings</Link>
         </nav>
         <div className="flex items-center gap-3">
           <Link href="/api/auth/logout" className="flex items-center gap-1 text-sm text-muted-foreground hover:text-destructive">
